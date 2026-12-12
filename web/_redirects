@@ -1,0 +1,3 @@
+# Netlify / Cloudflare Pages: serve the app for clean paths like /john/3.
+# Real files (scripts, styles, Bible data) are served first.
+/*  /index.html  200

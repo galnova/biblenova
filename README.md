@@ -1,114 +1,80 @@
-# 📦 BibleNova v1 – Ship Checklist (Android, bare RN)
+# BibleNova
 
-## 0) Freeze Scope
-- [ ] No new features. Only stability + polish.
-- [ ] Note any “next project” ideas into a backlog file: BACKLOG.md
+A Bible reading app that works offline: Verse of the Day, the full World English
+Bible, and My Journey, a journal of saved verses. It is a plain web app (HTML, CSS
+and JavaScript, no framework and no build step) that installs like an app on a phone.
 
-## 1) Versioning
-- [ ] android/app/build.gradle → bump:
-      defaultConfig {
-        versionCode X   // +1
-        versionName "1.0.X"
-      }
-- [ ] Create/Update CHANGELOG.md (Unreleased → 1.0.X)
+## Run it
 
-## 2) Dependencies & Health
-- [ ] npm ci
-- [ ] npm outdated   // review
-- [ ] npm audit fix --force (only if safe)
-- [ ] npx react-native-clean-project (or `npx react-native clean`)
-- [ ] Verify metro config present if needed (`@react-native/metro-config` installed)
+Needs Node.js 18 or later. There is nothing to install.
 
-## 3) App Identity
-- [ ] App name (Android): android/app/src/main/res/values/strings.xml → app_name
-- [ ] Package ID (if needed): android/app/build.gradle → applicationId "com.biblenova"
-- [ ] App icon: place adaptive icons in android/app/src/main/res/mipmap-*/ic_launcher.*
-- [ ] Splash screen (optional): use Android 12+ splash (ic_launcher_foreground) or custom LaunchScreen
+1. In a terminal, from the project folder:
+   ```
+   npm start
+   ```
+   (`npm run dev` and `node web/serve.mjs` do the same thing. `npx serve web` also works,
+   on port 3000, without opening the browser.)
+2. Your browser opens at http://localhost:8080. If the server is already running in
+   another terminal, it uses the next free port (8081, 8082…) and says so.
+3. Edit a file, save, and refresh the page to see the change.
+4. Press `Ctrl+C` in the terminal to stop the server.
 
-## 4) Permissions
-- [ ] AndroidManifest.xml → keep minimum (likely just INTERNET)
-- [ ] Remove any unused/implicit permissions
+**On your phone:** connect it to the same Wi-Fi and open the "On a phone" address the
+server prints, for example `http://192.168.1.20:8080`. If it doesn't load, allow Node.js
+through Windows Firewall on private networks.
 
-## 5) Config & Secrets
-- [ ] Ensure NO secrets committed. `.env` values for dev only.
-- [ ] Add/confirm .gitignore for .env, build outputs, caches
-- [ ] If using react-native-config, verify release works without bundling secrets
+**Phone size on the computer:** press `F12`, then `Ctrl+Shift+M` to switch to a phone
+screen. Offline mode and "Install app" only work on `localhost` or a real HTTPS site.
 
-## 6) Proguard/Minify (optional but recommended)
-- [ ] android/app/proguard-rules.pro → keep RN defaults
-- [ ] build.gradle release:
-      minifyEnabled true
-      shrinkResources true
-- [ ] Verify app still launches and fetches verses
+## Test it
 
-## 7) Signing (Release)
-- [ ] Create keystore (one-time):
-      keytool -genkeypair -v -storetype PKCS12 -keystore bible-release.keystore -alias biblenova \
-             -keyalg RSA -keysize 4096 -validity 36500
-- [ ] Move `bible-release.keystore` → android/app/bible-release.keystore
-- [ ] android/gradle.properties → add:
-      MYAPP_UPLOAD_STORE_FILE=bible-release.keystore
-      MYAPP_UPLOAD_KEY_ALIAS=biblenova
-      MYAPP_UPLOAD_STORE_PASSWORD=********
-      MYAPP_UPLOAD_KEY_PASSWORD=********
-- [ ] android/app/build.gradle → inside android { signingConfigs { release {...} } buildTypes { release { signingConfig signingConfigs.release } } }
-      signingConfigs {
-        release {
-          storeFile file(MYAPP_UPLOAD_STORE_FILE)
-          storePassword MYAPP_UPLOAD_STORE_PASSWORD
-          keyAlias MYAPP_UPLOAD_KEY_ALIAS
-          keyPassword MYAPP_UPLOAD_KEY_PASSWORD
-        }
-      }
+```
+npm test
+```
 
-## 8) Build (Release)
-- [ ] From /android:
-      ./gradlew clean
-      ./gradlew bundleRelease    # Play Store (AAB)
-      ./gradlew assembleRelease  # Direct APK (optional)
-- [ ] Output:
-      AAB → android/app/build/outputs/bundle/release/app-release.aab
-      APK → android/app/build/outputs/apk/release/app-release.apk
+This checks the book list and Bible files, the Go To search, reference parsing and the
+Verse of the Day. All tests should pass before you commit.
 
-## 9) Smoke Test (Install release locally)
-- [ ] adb install -r android/app/build/outputs/apk/release/app-release.apk
-- [ ] Launch on device:
-      - Navigate book → chapter → verses load from Bible API
-      - Back/forward navigation OK
-      - Offline state handled (simple message)
-      - No redboxes/yellowboxes
-      - Performance: first load <3s on mid device
+## Save your work with git
 
-## 10) Store Prep (Play Console)
-- [ ] App listing: title, short/long descriptions, screenshots (phone), icon (512×512), feature graphic (1024×500)
-- [ ] Privacy policy URL (static page: explains network request → bible-api.com; no personal data collected)
-- [ ] Content rating questionnaire
-- [ ] Target/compile SDK: use latest required by Play (update gradle if needed)
-- [ ] Upload AAB, create production release, attach changelog for 1.0.X
-- [ ] Start with staged rollout (e.g., 20–50%)
+From the project folder:
 
-## 11) Repo Hygiene
-- [ ] README: quick start, build steps, API note (Bible API), license
-- [ ] LICENSE: choose (e.g., MIT)
-- [ ] Tag release:
-      git add -A && git commit -m "chore(release): v1.0.X"
-      git tag v1.0.X
-      git push && git push --tags
-- [ ] Create GitHub Release, attach AAB/APK (optional)
+```
+git status                         # see what changed
+git add -A                         # stage everything, including deleted files
+git commit -m "Describe the change"
+git push                           # upload to GitHub
+```
 
-## 12) Post-Release
-- [ ] Monitor crash logs (Logcat manual or integrate Sentry next version)
-- [ ] Record metrics to track next time (cold start, API errors)
-- [ ] Move remaining ideas into BACKLOG.md and close this milestone
+On a new branch, the first push is `git push -u origin <branch-name>`. To get changes
+into `main`, open a pull request on GitHub.
 
+## Layout
 
-Open Android Studio and Run the Emulator
+| Path | What it is |
+|---|---|
+| `web/index.html`, `web/app.css` | The page and all styles (light and dark theme colors at the top) |
+| `web/js/app.js` | Router and every screen |
+| `web/js/reference.js` | Go To search and reference parsing |
+| `web/js/vod.js` | Verse of the Day list |
+| `web/js/store.js` | My Journey and theme, saved in the browser |
+| `web/js/bible.js` | Loads Bible books |
+| `web/bible/` | The World English Bible, one file per book, plus `index.json` |
+| `web/sw.js` | Offline support: saves the app and all books on first visit |
+| `web/manifest.webmanifest`, `web/icons/` | Install name and icons |
+| `assets/icon/` | Icon artwork (source) |
 
-# 1. Install dependencies
-npm install   # or: npm ci
+## Bible text
 
-# 2. Start Metro (JS bundler)
-npx react-native start
+The World English Bible (WEB) is public domain. Never edit the files in `web/bible/` by hand.
+If they ever change, bump `VERSION` in `web/sw.js` so installed copies download them again.
 
-# 3. In another terminal, run the app on Android emulator or USB device:
-npx react-native run-android
+## Publishing
+
+1. Host the `web/` folder at the root of an HTTPS static host (Netlify or Cloudflare Pages are
+   easiest). Pages have clean addresses like `/john/3`, so the host must serve `index.html` for
+   them: `web/_redirects` already does that on Netlify and Cloudflare Pages. Offline support and
+   installing need HTTPS.
+2. For Google Play, wrap the hosted site as a Trusted Web Activity with
+   [Bubblewrap](https://github.com/GoogleChromeLabs/bubblewrap) or [PWABuilder](https://www.pwabuilder.com),
+   then upload the generated app bundle. Keep the signing key safe and out of git.

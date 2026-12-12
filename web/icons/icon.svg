@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 108 108">
+  <!--
+    BibleNova mark: a star made of pages. A book fanned open all the way
+    round, so its pages become the points of a glowing gold nova, on deep
+    wine. The header logo in web/index.html shows this same file.
+  -->
+  <defs>
+    <radialGradient id="bg" cx="54" cy="46" r="76" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#A3304A"/><stop offset=".55" stop-color="#7B2335"/><stop offset="1" stop-color="#4E1220"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="54" cy="54" r="34" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFD98A" stop-opacity=".55"/><stop offset="1" stop-color="#FFD98A" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lt" cx="54" cy="54" r="41" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFDF6"/><stop offset=".6" stop-color="#FBEFD6"/><stop offset="1" stop-color="#F0D9A8"/>
+    </radialGradient>
+    <radialGradient id="dk" cx="54" cy="54" r="41" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F4E2BC"/><stop offset="1" stop-color="#D2AE6A"/>
+    </radialGradient>
+    <radialGradient id="lt2" cx="54" cy="54" r="27" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F7E7C4"/><stop offset="1" stop-color="#DDB772"/>
+    </radialGradient>
+    <radialGradient id="dk2" cx="54" cy="54" r="27" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#E2C287"/><stop offset="1" stop-color="#B48A3E"/>
+    </radialGradient>
+    <radialGradient id="core" cx="54" cy="54" r="7" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FFF3D6" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="108" height="108" fill="url(#bg)"/>
+  <circle cx="54" cy="54" r="34" fill="url(#glow)"/>
+  <path fill="url(#dk2)" d="M54 54Q65.46 46.36 73.09 34.91Q55.44 39.41 54 54Z"/><path fill="url(#lt2)" d="M54 54Q70.12 54.85 73.09 34.91Q65.46 46.36 54 54Z"/><path fill="none" stroke="#B48A3E" stroke-width=".6" opacity=".7" d="M73.09 34.91Q70.12 54.85 54 54"/><path fill="url(#dk2)" d="M54 54Q61.64 65.46 73.09 73.09Q68.59 55.44 54 54Z"/><path fill="url(#lt2)" d="M54 54Q53.15 70.12 73.09 73.09Q61.64 65.46 54 54Z"/><path fill="none" stroke="#B48A3E" stroke-width=".6" opacity=".7" d="M73.09 73.09Q53.15 70.12 54 54"/><path fill="url(#dk2)" d="M54 54Q42.54 61.64 34.91 73.09Q52.56 68.59 54 54Z"/><path fill="url(#lt2)" d="M54 54Q37.88 53.15 34.91 73.09Q42.54 61.64 54 54Z"/><path fill="none" stroke="#B48A3E" stroke-width=".6" opacity=".7" d="M34.91 73.09Q37.88 53.15 54 54"/><path fill="url(#dk2)" d="M54 54Q46.36 42.54 34.91 34.91Q39.41 52.56 54 54Z"/><path fill="url(#lt2)" d="M54 54Q54.85 37.88 34.91 34.91Q46.36 42.54 54 54Z"/><path fill="none" stroke="#B48A3E" stroke-width=".6" opacity=".7" d="M34.91 34.91Q54.85 37.88 54 54"/><path fill="url(#dk)" d="M54 54Q57.42 33.5 54 13Q42.22 36.78 54 54Z"/><path fill="url(#lt)" d="M54 54Q69.2 37.6 54 13Q57.42 33.5 54 54Z"/><path fill="none" stroke="#C9973F" stroke-width=".6" opacity=".7" d="M54 13Q69.2 37.6 54 54"/><path fill="url(#dk)" d="M54 54Q74.5 57.42 95 54Q71.22 42.22 54 54Z"/><path fill="url(#lt)" d="M54 54Q70.4 69.2 95 54Q74.5 57.42 54 54Z"/><path fill="none" stroke="#C9973F" stroke-width=".6" opacity=".7" d="M95 54Q70.4 69.2 54 54"/><path fill="url(#dk)" d="M54 54Q50.58 74.5 54 95Q65.78 71.22 54 54Z"/><path fill="url(#lt)" d="M54 54Q38.8 70.4 54 95Q50.58 74.5 54 54Z"/><path fill="none" stroke="#C9973F" stroke-width=".6" opacity=".7" d="M54 95Q38.8 70.4 54 54"/><path fill="url(#dk)" d="M54 54Q33.5 50.58 13 54Q36.78 65.78 54 54Z"/><path fill="url(#lt)" d="M54 54Q37.6 38.8 13 54Q33.5 50.58 54 54Z"/><path fill="none" stroke="#C9973F" stroke-width=".6" opacity=".7" d="M13 54Q37.6 38.8 54 54"/>
+  <circle cx="54" cy="54" r="7" fill="url(#core)"/>
+</svg>

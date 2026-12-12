@@ -1,0 +1,9 @@
+{
+  "name": "biblenova-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node serve.mjs",
+    "test": "node --test tests/app.test.mjs"
+  }
+}
