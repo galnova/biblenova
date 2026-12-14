@@ -1,0 +1,3 @@
+# Netlify: the site is the web/ folder as it is. No build step.
+[build]
+  publish = "web"
