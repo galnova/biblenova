@@ -6,7 +6,7 @@
 //   /john/3[/16]       A chapter, optionally jumping to a verse
 //   /journey  /settings
 import { BOOKS, OLD_TESTAMENT_COUNT } from "./books.js";
-import { findBook, parseGoTo, parseRef } from "./reference.js";
+import { findBook, parseGoTo, parseRef, bookHref, readHref, journeyHref, neighbours, hashLinkPath } from "./reference.js";
 import { pickVOD } from "./vod.js";
 import { loadBook, loadChapter } from "./bible.js";
 import * as store from "./store.js";
@@ -19,11 +19,6 @@ const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const plural = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
 const range = (ref) => ref.replace("-", "–");
-
-// Clean addresses: "Song of Solomon" -> /song-of-solomon. findBook() reads them back.
-const slug = (name) => name.toLowerCase().replace(/\s+/g, "-");
-const bookHref = (book) => `/${slug(book)}`;
-const readHref = (book, chapter, verse) => `/${slug(book)}/${chapter}${verse ? `/${verse}` : ""}`;
 
 let toastTimer;
 function toast(message) {
@@ -140,15 +135,6 @@ function lastKept() {
     <a class="last-kept" href="${journeyHref(e.ref)}"><strong>${esc(range(e.ref))}</strong><span>${esc(e.text)}</span></a>`;
 }
 
-/** Where a saved reference opens: "John 3:16" or a whole chapter like "John 3". */
-function journeyHref(ref) {
-  const p = parseRef(ref);
-  if (p) return readHref(p.book, p.chapter, p.startVerse);
-  const m = ref.match(/^(.*)\s+(\d+)$/);
-  const book = m && findBook(m[1]);
-  return book ? readHref(book.name, m[2]) : "/books";
-}
-
 function renderBooks() {
   const rows = (list) =>
     list
@@ -200,16 +186,6 @@ async function renderWholeBook(book, isCurrent) {
         .join("")}
     </div>
     <p class="translation">${esc(data.translation)}</p>`;
-}
-
-/** Previous and next chapter, crossing into neighbouring books. */
-function neighbours(bookName, chapter) {
-  const i = BOOKS.findIndex((b) => b.name === bookName);
-  const prev =
-    chapter > 1 ? [bookName, chapter - 1] : i > 0 ? [BOOKS[i - 1].name, BOOKS[i - 1].chapters] : null;
-  const next =
-    chapter < BOOKS[i].chapters ? [bookName, chapter + 1] : i < BOOKS.length - 1 ? [BOOKS[i + 1].name, 1] : null;
-  return { prev, next };
 }
 
 async function renderChapter(book, chapter, target, isCurrent) {
@@ -514,19 +490,8 @@ function parseRoute() {
 
 /** Old "#/read/John/3/16" style links (from before clean addresses) still work. */
 function upgradeHashLink() {
-  if (!location.hash.startsWith("#/")) return;
-  let p;
-  try {
-    p = location.hash.slice(2).split("/").filter(Boolean).map(decodeURIComponent);
-  } catch {
-    p = [];
-  }
-  const book = p[1] && findBook(p[1]);
-  let path = "/";
-  if (["books", "journey", "settings"].includes(p[0])) path = `/${p[0]}`;
-  else if (p[0] === "book" && book) path = bookHref(book.name) + (p[2] === "all" ? "/all" : "");
-  else if (p[0] === "read" && book) path = readHref(book.name, p[2], p[3]);
-  history.replaceState(null, "", path);
+  const path = hashLinkPath(location.hash);
+  if (path) history.replaceState(null, "", path);
 }
 
 /** Go to an in-app address. Remembers where you were scrolled, for Back. */
@@ -597,8 +562,7 @@ gotoInput.addEventListener("input", () => setGotoError(null));
 
 document.getElementById("goto").onsubmit = (e) => {
   e.preventDefault();
-  const input = gotoInput;
-  const result = parseGoTo(input.value);
+  const result = parseGoTo(gotoInput.value);
   if (!result) return;
   if (result.kind === "error") {
     setGotoError(result.message);
@@ -606,8 +570,8 @@ document.getElementById("goto").onsubmit = (e) => {
   }
   setGotoError(null);
   navigate(result.kind === "book" ? bookHref(result.book) : readHref(result.book, result.chapter, result.verse));
-  input.value = "";
-  input.blur();
+  gotoInput.value = "";
+  gotoInput.blur();
 };
 
 /** Match the browser and status bar colour to the page, whichever theme is showing. */

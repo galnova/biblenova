@@ -103,7 +103,6 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
    Scripture and saved verses share one treatment: real kerning and ligatures,
    ragged right (no hyphens in scripture), and line breaks that avoid orphans. */
 .verse, .prose p, .page blockquote, .entry p, .last-kept span {
-  font-kerning: normal;
   font-variant-ligatures: common-ligatures contextual;
   font-variant-numeric: lining-nums proportional-nums;
   text-rendering: optimizeLegibility;
@@ -151,7 +150,7 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 }
 .goto input::placeholder { color: var(--muted); }
 .goto input::-webkit-search-cancel-button { display: none; }
-.goto[aria-invalid="true"], .goto:has(input[aria-invalid="true"]) { border-color: var(--danger); }
+.goto:has(input[aria-invalid="true"]) { border-color: var(--danger); }
 .goto-error { flex-basis: 100%; margin: 0; padding: 0 4px; color: var(--danger); font-size: 14px; }
 
 /* ---------- Page ---------- */
@@ -164,7 +163,7 @@ main.enter { animation: fade 180ms var(--ease); }
 @keyframes fade { from { opacity: 0; } }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 
-h1, .title {
+h1 {
   font: 600 2.375rem/1.1 var(--display);
   letter-spacing: -0.01em;
   margin: 8px 0 4px;
@@ -228,8 +227,6 @@ h1, .title {
 .page blockquote {
   margin: 0;
   font: 400 1.8125rem/1.36 var(--serif);
-  color: var(--text);
-  text-wrap: pretty;
 }
 .page blockquote::first-letter {
   float: left;
@@ -379,7 +376,6 @@ h1, .title {
   text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--edge);
 }
 .empty {
-  position: relative;
   padding: 40px 24px; text-align: center;
   border: 1px dashed var(--edge); border-radius: 16px;
 }

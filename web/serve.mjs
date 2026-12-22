@@ -31,7 +31,7 @@ const server = createServer(async (req, res) => {
   }
   if (path.endsWith("/")) path += "index.html";
   const file = normalize(join(ROOT, path));
-  if (!file.startsWith(ROOT + sep) || file.includes(`${sep}tools${sep}`)) {
+  if (!file.startsWith(ROOT + sep)) {
     res.writeHead(403).end();
     return;
   }

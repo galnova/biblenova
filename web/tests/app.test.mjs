@@ -1,11 +1,23 @@
 // Tests for the app's logic. Run from the project root: node --test web/tests
 // Ported from the React Native app's Jest tests.
+// A time zone with daylight saving, so the DST test below means something on any machine.
+process.env.TZ = "America/New_York";
+
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { BOOKS } from "../js/books.js";
-import { parseGoTo, parseRef } from "../js/reference.js";
+import { parseGoTo, parseRef, readHref, journeyHref, neighbours, hashLinkPath } from "../js/reference.js";
 import { pickVOD, VOD_REFERENCES } from "../js/vod.js";
+import * as store from "../js/store.js";
+
+// A stand-in for the browser's localStorage.
+const storage = new Map();
+globalThis.localStorage = {
+  getItem: (k) => (storage.has(k) ? storage.get(k) : null),
+  setItem: (k, v) => storage.set(k, String(v)),
+  removeItem: (k) => storage.delete(k),
+};
 
 const bibleFile = (name) =>
   JSON.parse(readFileSync(new URL(`../bible/${name}.json`, import.meta.url), "utf8"));
@@ -107,9 +119,68 @@ test("pickVOD changes every day, is stable within a day, and covers the list", (
 });
 
 test("pickVOD changes at midnight across daylight saving changes", () => {
-  // Uses fixed local dates; meaningful when TZ has DST (the npm script sets America/New_York).
+  // Uses fixed local dates; TZ is set to America/New_York at the top of this file.
   for (const [y, m, d] of [[2025, 2, 9], [2025, 10, 2]]) {
     assert.notEqual(pickVOD(new Date(y, m, d + 1, 0, 30)), pickVOD(new Date(y, m, d, 0, 30)));
     assert.equal(pickVOD(new Date(y, m, d + 1, 0, 30)), pickVOD(new Date(y, m, d + 1, 23, 30)));
   }
+});
+
+// ---------- My Journey storage ----------
+test("My Journey: saves newest first, skips duplicates, removes and clears", () => {
+  storage.clear();
+  const a = store.saveJournalEntry({ ref: "John 3:16", text: "For God so loved" });
+  const b = store.saveJournalEntry({ ref: "Psalm 23:1", text: "The LORD is my shepherd" });
+  assert.equal(store.saveJournalEntry({ ref: "John 3:16", text: "For God so loved" }).id, a.id);
+  assert.deepEqual(store.loadJournal().map((e) => e.id), [b.id, a.id]);
+
+  store.removeJournalEntry(b.id);
+  assert.deepEqual(store.loadJournal().map((e) => e.id), [a.id]);
+
+  store.clearJournal();
+  assert.deepEqual(store.loadJournal(), []);
+});
+
+test("My Journey: unreadable data loads as empty, and a failed write throws StorageError", () => {
+  storage.set("journal_v1", "{not json");
+  assert.deepEqual(store.loadJournal(), []);
+  storage.set("journal_v1", '{"not":"a list"}');
+  assert.deepEqual(store.loadJournal(), []);
+
+  const setItem = localStorage.setItem;
+  localStorage.setItem = () => { throw new Error("QuotaExceededError"); };
+  try {
+    assert.throws(() => store.saveJournalEntry({ ref: "John 1:1", text: "In the beginning" }), store.StorageError);
+  } finally {
+    localStorage.setItem = setItem;
+  }
+});
+
+// ---------- Links ----------
+test("links: saved references and chapters open the right page", () => {
+  assert.equal(readHref("Song of Solomon", 2, 1), "/song-of-solomon/2/1");
+  assert.equal(journeyHref("1 John 1:9"), "/1-john/1/9");
+  assert.equal(journeyHref("Philippians 4:6-7"), "/philippians/4/6");
+  assert.equal(journeyHref("Psalms 23"), "/psalms/23");
+  assert.equal(journeyHref("Nonsense"), "/books");
+});
+
+test("links: previous and next chapter cross books and stop at the ends", () => {
+  assert.deepEqual(neighbours("Genesis", 1), { prev: null, next: ["Genesis", 2] });
+  assert.deepEqual(neighbours("Malachi", 4), { prev: ["Malachi", 3], next: ["Matthew", 1] });
+  assert.deepEqual(neighbours("Matthew", 1).prev, ["Malachi", 4]);
+  assert.deepEqual(neighbours("Revelation", 22), { prev: ["Revelation", 21], next: null });
+});
+
+test("links: old #/ addresses become clean paths", () => {
+  assert.equal(hashLinkPath(""), null);
+  assert.equal(hashLinkPath("#top"), null);
+  assert.equal(hashLinkPath("#/read/John/3/16"), "/john/3/16");
+  assert.equal(hashLinkPath("#/read/John/3"), "/john/3");
+  assert.equal(hashLinkPath("#/read/John"), "/john");
+  assert.equal(hashLinkPath("#/read/Song%20of%20Solomon/2"), "/song-of-solomon/2");
+  assert.equal(hashLinkPath("#/book/John/all"), "/john/all");
+  assert.equal(hashLinkPath("#/journey"), "/journey");
+  assert.equal(hashLinkPath("#/read/Nope/1"), "/");
+  assert.equal(hashLinkPath("#/%E0%A4%A"), "/");
 });

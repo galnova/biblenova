@@ -58,6 +58,46 @@ export function parseGoTo(raw) {
   return { kind: "chapter", book: book.name, chapter, verse };
 }
 
+// Clean addresses: "Song of Solomon" -> /song-of-solomon. findBook() reads them back.
+const slug = (name) => name.toLowerCase().replace(/\s+/g, "-");
+export const bookHref = (book) => `/${slug(book)}`;
+export const readHref = (book, chapter, verse) => `/${slug(book)}/${chapter}${verse ? `/${verse}` : ""}`;
+
+/** Where a saved reference opens: "John 3:16" or a whole chapter like "John 3". */
+export function journeyHref(ref) {
+  const p = parseRef(ref);
+  if (p) return readHref(p.book, p.chapter, p.startVerse);
+  const m = ref.match(/^(.*)\s+(\d+)$/);
+  const book = m && findBook(m[1]);
+  return book ? readHref(book.name, m[2]) : "/books";
+}
+
+/** Previous and next chapter as [book, chapter] or null, crossing into neighbouring books. */
+export function neighbours(bookName, chapter) {
+  const i = BOOKS.findIndex((b) => b.name === bookName);
+  const prev =
+    chapter > 1 ? [bookName, chapter - 1] : i > 0 ? [BOOKS[i - 1].name, BOOKS[i - 1].chapters] : null;
+  const next =
+    chapter < BOOKS[i].chapters ? [bookName, chapter + 1] : i < BOOKS.length - 1 ? [BOOKS[i + 1].name, 1] : null;
+  return { prev, next };
+}
+
+/** The clean path for an old "#/read/John/3/16" style link, or null if it isn't one. */
+export function hashLinkPath(hash) {
+  if (!hash.startsWith("#/")) return null;
+  let p;
+  try {
+    p = hash.slice(2).split("/").filter(Boolean).map(decodeURIComponent);
+  } catch {
+    p = [];
+  }
+  const book = p[1] && findBook(p[1]);
+  if (["books", "journey", "settings"].includes(p[0])) return `/${p[0]}`;
+  if (p[0] === "book" && book) return bookHref(book.name) + (p[2] === "all" ? "/all" : "");
+  if (p[0] === "read" && book) return p[2] ? readHref(book.name, p[2], p[3]) : bookHref(book.name);
+  return "/";
+}
+
 /** Parse "Book C:V" or "Book C:V-W". Returns null if it doesn't match. */
 export function parseRef(ref) {
   const m = ref.match(/^(.*?)\s+(\d+):(\d+)(?:-(\d+))?$/);
